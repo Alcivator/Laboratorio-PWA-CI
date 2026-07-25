@@ -1,0 +1,26 @@
+<div class="card"></div>
+
+<h2>Buscar Equipo</h2>
+
+<input type="number" [(ngModel)]="codigo" placeholder="Código">
+
+<button (click)="buscar()">Buscar</button>
+
+<div *ngIf="equipo">
+
+    <hr>
+
+    <p><b>Código:</b> {{equipo.codigo}}</p>
+
+    <p><b>Nombre:</b> {{equipo.nombre}}</p>
+
+    <p><b>Categoría:</b> {{equipo.categoria}}</p>
+
+    <p><b>Laboratorio:</b> {{equipo.laboratorio}}</p>
+
+    <p><b>Estado:</b> {{equipo.estado}}</p>
+
+    <p><b>Responsable:</b> {{equipo.responsable}}</p>
+
+</div>
+

@@ -1,0 +1,49 @@
+name: CI Angular PWA
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test-and-build:
+    name: Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version:
+          - 20.x
+          - 22.x
+
+    steps:
+      # Descarga el código del repositorio.
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Configura la versión de Node.js correspondiente.
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: frontend-angular/package-lock.json
+
+      # Instala las dependencias del frontend.
+      - name: Install
+        working-directory: frontend-angular
+        run: npm ci
+
+      # Ejecuta las pruebas unitarias una sola vez.
+      - name: Test
+        working-directory: frontend-angular
+        run: npm test -- --watch=false
+
+      # Genera el build de producción.
+      - name: Build
+        working-directory: frontend-angular
+        run: npm run build

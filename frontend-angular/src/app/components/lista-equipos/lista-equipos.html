@@ -1,0 +1,33 @@
+<h2>Listado de equipos</h2>
+
+<p>Equipos registrados: {{ equipos().length }}</p>
+
+<table border="1">
+  <thead>
+    <tr>
+      <th>Código</th>
+      <th>Nombre</th>
+      <th>Categoría</th>
+      <th>Laboratorio</th>
+      <th>Estado</th>
+      <th>Responsable</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr *ngFor="let equipo of equipos()">
+      <td>{{ equipo.codigo }}</td>
+      <td>{{ equipo.nombre }}</td>
+      <td>{{ equipo.categoria }}</td>
+      <td>{{ equipo.laboratorio }}</td>
+      <td>{{ equipo.estado }}</td>
+      <td>{{ equipo.responsable }}</td>
+      <td>
+        <button (click)="actualizarEstado(equipo.codigo)">
+          Cambiar Estado
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>
