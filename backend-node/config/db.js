@@ -1,18 +1,31 @@
-const mysql = require('mysql2');
+const mysql = require('mysql2/promise');
+require('dotenv').config();
 
-const conexion = mysql.createConnection({
-    host: 'localhost',
-    user: 'root',
-    password: 'J$al2204',
-    database: 'inventario'
+const pool = mysql.createPool({
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT) || 3306,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
 });
 
-conexion.connect((err) => {
-    if (err) {
-        console.error('Error al conectar a MySQL:', err);
-    } else {
-        console.log('Conexión exitosa a MySQL');
-    }
-});
+async function comprobarConexion() {
+  try {
+    const conexion = await pool.getConnection();
 
-module.exports = conexion;
+    console.log('Conexión exitosa con MySQL');
+    console.log(`Base de datos: ${process.env.DB_NAME}`);
+
+    conexion.release();
+  } catch (error) {
+    console.error('Error al conectar con MySQL:');
+    console.error(error.message);
+  }
+}
+
+comprobarConexion();
+
+module.exports = pool;

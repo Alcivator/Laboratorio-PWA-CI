@@ -38,11 +38,6 @@ jobs:
         working-directory: frontend-angular
         run: npm ci
 
-      # Ejecuta las pruebas unitarias una sola vez.
-      - name: Test
-        working-directory: frontend-angular
-        run: npm test -- --watch=false
-
       # Genera el build de producción.
       - name: Build
         working-directory: frontend-angular

@@ -9,7 +9,7 @@ export class EquiposService {
 
   private http = inject(HttpClient);
 
-  private api = 'http://localhost:3000/equipos';
+  private api = 'http://localhost:3000/api/equipos';
 
   obtenerEquipos(): Observable<any> {
     return this.http.get(this.api);
@@ -23,7 +23,8 @@ export class EquiposService {
     return this.http.post(this.api, equipo);
   }
 
-  actualizarEstado(codigo: number, estado: string): Observable<any> {
-    return this.http.put(`${this.api}/${codigo}`, { estado });
+  actualizarEstado(id: number, estado: string): Observable<any> {
+    return this.http.put(`${this.api}/${id}/estado`, { estado });
   }
+
 }

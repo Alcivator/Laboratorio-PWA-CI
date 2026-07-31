@@ -1,91 +1,148 @@
-const conexion = require('../config/db');
+const pool = require('../config/db');
 
-// Obtener todos los equipos
-const obtenerEquipos = (req, res) => {
-    const sql = 'SELECT * FROM equipos';
+/**
+ * Consultar todos los equipos.
+ */
+const obtenerEquipos = async (req, res) => {
+  try {
+    const [equipos] = await pool.query(`
+      SELECT
+        id,
+        codigo,
+        nombre,
+        categoria,
+        laboratorio,
+        estado,
+        responsable,
+        descripcion,
+        autor,
+        fecha_registro
+      FROM equipos
+      ORDER BY id ASC
+    `);
 
-    conexion.query(sql, (err, resultados) => {
-        if (err) {
-            console.error(err);
-            return res.status(500).json({ mensaje: 'Error al consultar los equipos' });
-        }
+    res.status(200).json(equipos);
+  } catch (error) {
+    console.error('Error al consultar equipos:', error);
 
-        res.json(resultados);
+    res.status(500).json({
+      mensaje: 'No fue posible consultar los equipos',
+      error: error.message
     });
+  }
 };
 
-// Obtener un equipo por código
-const obtenerEquipoPorCodigo = (req, res) => {
-    const { codigo } = req.params;
+/**
+ * Consultar un equipo mediante su ID.
+ */
+const obtenerEquipoPorId = async (req, res) => {
+  try {
+    const { id } = req.params;
 
-    const sql = 'SELECT * FROM equipos WHERE codigo = ?';
-
-    conexion.query(sql, [codigo], (err, resultados) => {
-        if (err) {
-            console.error(err);
-            return res.status(500).json({ mensaje: 'Error al consultar el equipo' });
-        }
-
-        if (resultados.length === 0) {
-            return res.status(404).json({ mensaje: 'Equipo no encontrado' });
-        }
-
-        res.json(resultados[0]);
-    });
-};
-
-// Registrar un nuevo equipo
-const registrarEquipo = (req, res) => {
-
-    const { nombre, categoria, laboratorio, estado, responsable } = req.body;
-
-    const sql = `
-        INSERT INTO equipos (nombre, categoria, laboratorio, estado, responsable)
-        VALUES (?, ?, ?, ?, ?)
-    `;
-
-    conexion.query(
-        sql,
-        [nombre, categoria, laboratorio, estado, responsable],
-        (err, resultado) => {
-            if (err) {
-                console.error(err);
-                return res.status(500).json({ mensaje: 'Error al registrar el equipo' });
-            }
-
-            res.status(201).json({
-                mensaje: 'Equipo registrado correctamente',
-                codigo: resultado.insertId
-            });
-        }
+    const [equipos] = await pool.query(
+      `
+      SELECT
+        id,
+        codigo,
+        nombre,
+        categoria,
+        laboratorio,
+        estado,
+        responsable,
+        descripcion,
+        autor,
+        fecha_registro
+      FROM equipos
+      WHERE id = ?
+      `,
+      [id]
     );
+
+    if (equipos.length === 0) {
+      return res.status(404).json({
+        mensaje: 'El equipo solicitado no existe'
+      });
+    }
+
+    res.status(200).json(equipos[0]);
+  } catch (error) {
+    console.error('Error al consultar el equipo:', error);
+
+    res.status(500).json({
+      mensaje: 'No fue posible consultar el equipo',
+      error: error.message
+    });
+  }
 };
 
-// Actualizar el estado de un equipo
-const actualizarEstado = (req, res) => {
-
-    const { codigo } = req.params;
+/**
+ * Actualizar únicamente el estado de un equipo.
+ */
+const actualizarEstadoEquipo = async (req, res) => {
+  try {
+    const { id } = req.params;
     const { estado } = req.body;
 
-    const sql = 'UPDATE equipos SET estado = ? WHERE codigo = ?';
+    const estadosPermitidos = [
+      'Disponible',
+      'Prestado',
+      'Mantenimiento',
+      'Fuera de servicio'
+    ];
 
-    conexion.query(sql, [estado, codigo], (err, resultado) => {
-        if (err) {
-            console.error(err);
-            return res.status(500).json({ mensaje: 'Error al actualizar el estado' });
-        }
+    if (!estado) {
+      return res.status(400).json({
+        mensaje: 'El estado es obligatorio'
+      });
+    }
 
-        if (resultado.affectedRows === 0) {
-            return res.status(404).json({ mensaje: 'Equipo no encontrado' });
-        }
+    if (!estadosPermitidos.includes(estado)) {
+      return res.status(400).json({
+        mensaje: 'El estado enviado no es válido',
+        estadosPermitidos
+      });
+    }
 
-        res.json({ mensaje: 'Estado actualizado correctamente' });
+    const [resultado] = await pool.query(
+      `
+      UPDATE equipos
+      SET estado = ?
+      WHERE id = ?
+      `,
+      [estado, id]
+    );
+
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({
+        mensaje: 'El equipo solicitado no existe'
+      });
+    }
+
+    const [equiposActualizados] = await pool.query(
+      `
+      SELECT *
+      FROM equipos
+      WHERE id = ?
+      `,
+      [id]
+    );
+
+    res.status(200).json({
+      mensaje: 'Estado del equipo actualizado correctamente',
+      equipo: equiposActualizados[0]
     });
+  } catch (error) {
+    console.error('Error al actualizar el estado:', error);
+
+    res.status(500).json({
+      mensaje: 'No fue posible actualizar el estado del equipo',
+      error: error.message
+    });
+  }
 };
 
 module.exports = {
-    obtenerEquipos,
-    obtenerEquipoPorCodigo,
-    registrarEquipo,
-    actualizarEstado
+  obtenerEquipos,
+  obtenerEquipoPorId,
+  actualizarEstadoEquipo
 };

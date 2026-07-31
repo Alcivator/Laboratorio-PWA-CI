@@ -2,8 +2,55 @@
 
 <p>Equipos registrados: {{ equipos().length }}</p>
 
-<table border="1">
-  <thead>
+<h2>Listado de equipos</h2>
+<div class="row mb-3">
+
+    <div class="col-md-3">
+
+        <div class="card shadow text-center">
+
+            <div class="card-body">
+
+                <h6>Total Equipos</h6>
+
+                <h2>{{ equipos().length }}</h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+<div class="container mt-4">
+<div class="container mb-3">
+
+  <div class="row">
+
+    <div class="col-md-3">
+
+      <div class="card text-center shadow-sm">
+
+        <div class="card-body">
+
+          <h6>Total Equipos</h6>
+
+          <h2>{{ equipos().length }}</h2>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<p>Equipos registrados: {{ equipos().length }}</p>
+
+<table class="table table-striped table-hover table-bordered align-middle">
+  <thead class="table-dark">
     <tr>
       <th>Código</th>
       <th>Nombre</th>
@@ -21,13 +68,82 @@
       <td>{{ equipo.nombre }}</td>
       <td>{{ equipo.categoria }}</td>
       <td>{{ equipo.laboratorio }}</td>
-      <td>{{ equipo.estado }}</td>
-      <td>{{ equipo.responsable }}</td>
       <td>
-        <button (click)="actualizarEstado(equipo.codigo)">
-          Cambiar Estado
-        </button>
-      </td>
+
+    <span
+        class="badge bg-success"
+        *ngIf="equipo.estado=='Disponible'">
+
+        Disponible
+
+    </span>
+
+    <span
+        class="badge bg-warning text-dark"
+        *ngIf="equipo.estado=='Prestado'">
+
+        Prestado
+
+    </span>
+
+    <span
+        class="badge bg-primary"
+        *ngIf="equipo.estado=='Mantenimiento'">
+
+        Mantenimiento
+
+    </span>
+
+    <span
+        class="badge bg-danger"
+        *ngIf="equipo.estado=='Fuera de servicio'">
+
+        Fuera de servicio
+
+    </span>
+
+</td>
+      <td>{{ equipo.responsable }}</td>
+      
+      <td>
+
+  <button
+    class="btn btn-warning btn-sm me-2"
+    (click)="actualizarEstado(equipo.id)">
+    Cambiar Estado
+  </button>
+
+  <button
+    class="btn btn-primary btn-sm"
+    (click)="seleccionarEquipo(equipo)">
+    Prestar
+  </button>
+
+</td>
+
     </tr>
   </tbody>
 </table>
+
+<hr>
+
+<div *ngIf="equipoSeleccionado">
+
+  <h3>Equipo seleccionado</h3>
+
+  <p>
+
+    <strong>{{ equipoSeleccionado.nombre }}</strong>
+
+    ({{ equipoSeleccionado.codigo }})
+
+  </p>
+
+</div>
+
+<app-registrar-prestamo
+    *ngIf="equipoSeleccionado"
+    [equipo]="equipoSeleccionado">
+</app-registrar-prestamo>
+
+</div>

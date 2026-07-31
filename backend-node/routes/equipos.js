@@ -1,15 +1,20 @@
 const express = require('express');
+
+const {
+  obtenerEquipos,
+  obtenerEquipoPorId,
+  actualizarEstadoEquipo
+} = require('../controllers/equiposController');
+
 const router = express.Router();
 
-const equiposController = require('../controllers/equiposController');
+// GET /api/equipos
+router.get('/', obtenerEquipos);
 
-// GET - Consultar todos los equipos
-router.get('/', equiposController.obtenerEquipos);
-// GET - Consultar un equipo por código
-router.get('/:codigo', equiposController.obtenerEquipoPorCodigo);
+// GET /api/equipos/1
+router.get('/:id', obtenerEquipoPorId);
 
-router.post('/', equiposController.registrarEquipo);
-
-router.put('/:codigo', equiposController.actualizarEstado);
+// PUT /api/equipos/1/estado
+router.put('/:id/estado', actualizarEstadoEquipo);
 
 module.exports = router;
